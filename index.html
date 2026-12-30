@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4d8"><meta name="description" content="淘淘专属英语单词学习与复习小程序">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Taotao English 乐学英语</title>
+<style>
+:root{--ink:#26334a;--muted:#718096;--cream:#fff8e9;--yellow:#ffd76a;--pink:#ffb9c8;--blue:#a9d9f5;--green:#b9e8c5;--purple:#d8c8ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff8e9,#f2f8ff);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink)}
+header{padding:22px 18px 12px;max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;font-size:21px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:3px}
+.stars{background:white;border-radius:22px;padding:9px 13px;font-weight:800;box-shadow:0 4px 12px #26334a12}
+main{max-width:760px;margin:auto;padding:8px 16px 40px}.hero{background:linear-gradient(120deg,#ffe6a4,#ffd1dc);border-radius:28px;padding:22px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px #26334a12}
+.hero .mascot{font-size:64px}.hero h1{font-size:25px;margin:0 0 6px}.hero p{margin:0;color:#5c5360;font-size:14px}
+.progress{height:10px;background:#ffffff9c;border-radius:20px;margin-top:15px;overflow:hidden}.progress span{display:block;height:100%;background:#5dbb8a;width:0;transition:.3s}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-title h2{font-size:18px;margin:0}.section-title small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tile{border:0;border-radius:22px;padding:17px;text-align:left;min-height:112px;color:var(--ink);font:inherit;box-shadow:0 5px 14px #26334a0c;cursor:pointer}.tile b{display:block;font-size:17px;margin:7px 0 3px}.tile small{color:#59677b}.tile .emoji{font-size:29px}.yellow{background:#fff0bd}.blue{background:#dff2ff}.pink{background:#ffe1e8}.green{background:#dff5e4}.purple{background:#eee7ff}
+.panel{background:white;border-radius:24px;padding:18px;margin-top:15px;box-shadow:0 5px 18px #26334a0d}.panel h3{margin:0 0 12px}.word-card{text-align:center;padding:24px 12px}.picture{font-size:76px;margin:8px}.word{font-size:36px;font-weight:900;letter-spacing:1px}.translation{color:var(--muted);font-size:18px;margin-top:4px}
+button.action{border:0;border-radius:16px;padding:13px 18px;background:#354766;color:white;font-weight:800;font-size:15px;cursor:pointer;margin:5px 3px}button.soft{background:#eef3fa;color:#354766}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.choice{border:2px solid #e8edf4;border-radius:15px;background:white;padding:14px;font-size:17px;font-weight:800}
+.feedback{min-height:25px;text-align:center;font-weight:800;margin:10px}
+.word-list{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0f5;padding:10px 0}.word-list:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+input{width:100%;padding:13px;border:2px solid #e8edf4;border-radius:13px;font-size:16px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">🌈 Taotao English<small>淘淘的英语冒险乐园</small></div><div class="stars">⭐ <span id="starCount">0</span></div></header>
+<main>
+<section class="hero"><div class="mascot">🐼</div><div style="flex:1"><h1>Hi, Taotao!</h1><p>今天也来收集英语星星吧！完成小任务就能升级。</p><div class="progress"><span id="dailyProgress"></span></div><small id="progressText">今日学习 0 / 5 个单词</small></div></section>
+<div class="section-title"><h2>🎯 今天想玩什么？</h2><small>每天 10–15 分钟</small></div>
+<div class="grid">
+<button class="tile yellow" onclick="startLearn()"><span class="emoji">📚</span><b>每日单词</b><small>看图认识新朋友</small></button>
+<button class="tile blue" onclick="startQuiz()"><span class="emoji">🎧</span><b>听音辨词</b><small>听一听，选一选</small></button>
+<button class="tile pink" onclick="startSpell()"><span class="emoji">🧩</span><b>字母拼词</b><small>把字母排正确</small></button>
+<button class="tile green" onclick="showReview()"><span class="emoji">⭐</span><b>错词复习</b><small>把不会的再练习</small></button>
+<button class="tile purple" onclick="showProgress()"><span class="emoji">🏆</span><b>学习报告</b><small>看看收获了多少星星</small></button>
+<button class="tile yellow" onclick="showPhonics()"><span class="emoji">🔤</span><b>自然拼读</b><small>从字母声音开始</small></button>
+</div>
+<div id="content"></div>
+</main><footer>慢慢学、常常练，进步每天看得见！ 🐼</footer>
+<script>
+const words=[
+ {w:"cat",zh:"猫",pic:"🐱",sound:"/k/ /æ/ /t/"},
+ {w:"dog",zh:"狗",pic:"🐶",sound:"/d/ /ɒ/ /g/"},
+ {w:"apple",zh:"苹果",pic:"🍎",sound:"apple"},
+ {w:"book",zh:"书",pic:"📘",sound:"/b/ /ʊ/ /k/"},
+ {w:"school",zh:"学校",pic:"🏫",sound:"school"}
+];
+let state=JSON.parse(localStorage.getItem("taotaoState")||'{"stars":0,"learned":[],"wrong":[]}');
+const save=()=>{localStorage.setItem("taotaoState",JSON.stringify(state));updateHeader()};
+function updateHeader(){document.getElementById("starCount").textContent=state.stars;let n=state.learned.length;document.getElementById("dailyProgress").style.width=(Math.min(n,5)*20)+"%";document.getElementById("progressText").textContent=`今日学习 ${Math.min(n,5)} / 5 个单词`}
+function speak(t){if(!("speechSynthesis" in window)){alert("当前浏览器暂不支持语音播放");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}
+function panel(html){document.getElementById("content").innerHTML=`<section class="panel">${html}</section>`;document.getElementById("content").scrollIntoView({behavior:"smooth",block:"start"})}
+let idx=0;
+function startLearn(){idx=0;learnCard()}
+function learnCard(){let x=words[idx];panel(`<div class="word-card"><div class="section-title"><h2>📚 每日单词</h2><small>${idx+1} / ${words.length}</small></div><div class="picture">${x.pic}</div><div class="word">${x.w}</div><div class="translation">${x.zh}</div><p style="color:#718096">听一听，再大声读出来！</p><button class="action" onclick="speak('${x.w}')">🔊 听发音</button><br><button class="action" onclick="markLearned('${x.w}')">${idx===words.length-1?"完成学习 🎉":"我会读了，继续 →"}</button></div>`)}
+function markLearned(w){if(!state.learned.includes(w))state.learned.push(w);state.stars+=1;save();if(idx<words.length-1){idx++;learnCard()}else{panel(`<h3>🎉 太棒啦！</h3><p>你完成了今天的单词学习，获得 ⭐ ${words.length} 颗星星！</p><button class="action" onclick="startQuiz()">开始听音挑战</button>`)}}
+let qidx=0;
+function startQuiz(){qidx=0;quiz()}
+function quiz(){if(qidx>=words.length){panel(`<h3>🏆 听音挑战完成！</h3><p>你真棒！继续保持。</p><button class="action" onclick="startSpell()">去玩字母拼词</button>`);return}
+let x=words[qidx],opts=[x,...words.filter(a=>a.w!==x.w).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+panel(`<h3>🎧 听音辨词　${qidx+1}/${words.length}</h3><p>点击喇叭，听听它是哪一个单词。</p><button class="action" onclick="speak('${x.w}')">🔊 播放声音</button><div class="choices">${opts.map(o=>`<button class="choice" onclick="answerQuiz('${o.w}','${x.w}')">${o.pic}<br>${o.zh}</button>`).join("")}</div><div class="feedback" id="feedback"></div>`)}
+function answerQuiz(a,b){let f=document.getElementById("feedback");if(a===b){f.textContent="答对啦！⭐";f.style.color="#23945c";state.stars++;save();qidx++;setTimeout(quiz,650)}else{f.textContent="再想一想！正确答案会记入复习。";f.style.color="#d15c72";if(!state.wrong.includes(b))state.wrong.push(b);save()}}
+let sidx=0;
+function startSpell(){sidx=0;spell()}
+function spell(){let x=words[sidx];let letters=x.w.split("").sort(()=>Math.random()-.5);panel(`<h3>🧩 字母拼词　${sidx+1}/${words.length}</h3><div class="word-card"><div class="picture">${x.pic}</div><div class="translation">请拼出：${x.zh}</div><p><button class="action" onclick="speak('${x.w}')">🔊 听提示</button></p><input id="spellInput" autocapitalize="none" placeholder="输入英文单词"><div class="feedback" id="spellFeedback"></div><button class="action" onclick="checkSpell('${x.w}')">检查答案</button></div>`)}
+function checkSpell(w){let v=document.getElementById("spellInput").value.trim().toLowerCase(),f=document.getElementById("spellFeedback");if(v===w){f.textContent="完全正确！🌟";state.stars+=2;save();sidx++;setTimeout(()=>sidx<words.length?spell():panel("<h3>🎉 拼词高手！</h3><p>你完成了全部拼词挑战！</p>"),700)}else{f.textContent="再试一次，注意字母顺序哦！";if(!state.wrong.includes(w))state.wrong.push(w);save()}}
+function showReview(){let list=state.wrong;panel(`<h3>⭐ 错词复习</h3>${list.length?list.map(w=>{let x=words.find(a=>a.w===w);return `<div class="word-list"><span>${x.pic} <b>${x.w}</b> — ${x.zh}</span><button class="action soft" onclick="speak('${x.w}')">🔊</button></div>`}).join(""):'<p>目前没有错词，真棒！完成听音或拼词挑战后，这里会收集需要再练习的单词。</p>'}<button class="action" onclick="startQuiz()">再挑战一次</button>`)}
+function showProgress(){panel(`<h3>🏆 淘淘的学习报告</h3><p style="font-size:22px">⭐ ${state.stars} 颗星星</p><p>📚 已标记学会：${state.learned.length} / ${words.length} 个单词</p><p>💪 待复习：${state.wrong.length} 个单词</p><p>继续坚持，每天进步一点点！</p><button class="action soft" onclick="if(confirm('确定清空本机学习记录吗？')){state={stars:0,learned:[],wrong:[]};save();showProgress()}">清空学习记录</button>`)}
+function showPhonics(){panel(`<h3>🔤 自然拼读小课堂</h3><p>先听字母的声音，再把声音连起来。</p><div class="word-list"><b>C — /k/</b><button class="action soft" onclick="speak('kuh')">🔊</button></div><div class="word-list"><b>A — /æ/</b><button class="action soft" onclick="speak('æ')">🔊</button></div><div class="word-list"><b>T — /t/</b><button class="action soft" onclick="speak('tuh')">🔊</button></div><p>把三个声音连起来：/k/ — /æ/ — /t/ → cat 🐱</p><button class="action" onclick="speak('cat')">🔊 听 cat</button><p style="color:#718096;font-size:13px">提示：语音合成读音可能因设备而略有差异，家长可陪孩子示范标准发音。</p>`)}
+updateHeader();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
